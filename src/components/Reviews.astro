@@ -1,0 +1,86 @@
+---
+// Sample reviews, clearly labelled. Replace with the client's real reviews
+// (Google or Facebook), with permission. Never publish invented reviews on a live site.
+const { t } = Astro.props;
+---
+
+<section class="section section--surface reviews" aria-labelledby="reviews-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="reviews-title">{t.reviews.title}</h2>
+      <p class="lead">{t.reviews.note}</p>
+    </div>
+    <ul class="review-grid">
+      {t.reviews.items.map((r: { quote: string; name: string; where: string }) => (
+        <li class="review">
+          <span class="review-tag">{t.reviews.sample}</span>
+          <blockquote>
+            <p>“{r.quote}”</p>
+          </blockquote>
+          <p class="review-by">
+            <strong>{r.name}</strong> · {r.where}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    background: var(--paper);
+    border-radius: var(--radius-l);
+    transition:
+      transform 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+
+  .review:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .review-tag {
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1.5px dashed var(--muted);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  blockquote {
+    margin: 0;
+    font: 500 1.25rem/1.4 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .review-by {
+    margin-top: auto;
+    color: var(--muted);
+  }
+
+  .review-by strong {
+    color: var(--ink);
+  }
+
+  @media (max-width: 899px) {
+    .review-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

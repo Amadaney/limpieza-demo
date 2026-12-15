@@ -1,0 +1,592 @@
+---
+// The instant quote. The HTML works without JavaScript (a plain WhatsApp link);
+// the script below adds the live price. All the maths is in src/lib/quote.js.
+import { calculateQuote, formatMoney } from '../lib/quote.js';
+import { buildMessage, whatsappUrl } from '../lib/whatsapp.js';
+import pricing from '../data/pricing.json';
+import { business } from '../data/business.js';
+
+const { t } = Astro.props;
+const q = t.quote;
+const money = (n: number) => formatMoney(n, pricing.currency, t.locale);
+
+const initial = calculateQuote(
+  { service: 'standard', bedrooms: pricing.bedrooms.default, bathrooms: pricing.bathrooms.default, frequency: 'once', extras: [] },
+  pricing,
+);
+const initialLink = whatsappUrl(business.whatsapp, buildMessage(initial, q, t.locale));
+const fromPrice = (service: string) => calculateQuote({ service, bedrooms: 1, bathrooms: 1 }, pricing).total;
+---
+
+<section id="quote" class="section section--surface quote" aria-labelledby="quote-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="quote-title">{q.title}</h2>
+      <p class="lead">{q.lead}</p>
+    </div>
+
+    <div class="quote-grid">
+      <form class="quote-form" data-quote-form>
+        <fieldset>
+          <legend>{q.serviceLegend}</legend>
+          <div class="choice-grid choice-grid--3">
+            {Object.entries(q.services).map(([key, s]: [string, any], i) => (
+              <label class="choice choice--card">
+                <input type="radio" name="service" value={key} checked={i === 0} />
+                <span class="choice-body">
+                  <span class="choice-title">{s.name}</span>
+                  <span class="choice-note">{s.note}</span>
+                  <span class="choice-price">{t.hero.fromWord} {money(fromPrice(key))}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{q.roomsLegend}</legend>
+          <div class="steppers">
+            {[
+              { name: 'bedrooms', label: q.bedroomsLabel, limits: pricing.bedrooms },
+              { name: 'bathrooms', label: q.bathroomsLabel, limits: pricing.bathrooms },
+            ].map((f) => (
+              <div class="stepper">
+                <label for={`q-${f.name}`}>{f.label}</label>
+                <div class="stepper-row">
+                  <button type="button" class="step-btn" data-step="-1" data-target={`q-${f.name}`} aria-label={`${q.less}: ${f.label}`}>−</button>
+                  <input id={`q-${f.name}`} name={f.name} type="number" inputmode="numeric" min={f.limits.min} max={f.limits.max} value={f.limits.default} />
+                  <button type="button" class="step-btn" data-step="1" data-target={`q-${f.name}`} aria-label={`${q.more}: ${f.label}`}>+</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{q.frequencyLegend}</legend>
+          <div class="choice-grid choice-grid--4">
+            {Object.entries(q.frequencies).map(([key, f]: [string, any], i) => (
+              <label class="choice choice--pill">
+                <input type="radio" name="frequency" value={key} checked={i === 0} />
+                <span class="choice-body">
+                  <span class="choice-title">{f.name}</span>
+                  {f.badge && <span class="badge">{f.badge}</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="form-note" data-moveout-note hidden>{q.moveoutNote}</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>{q.extrasLegend}</legend>
+          <div class="choice-grid choice-grid--3">
+            {Object.entries(q.extras).map(([key, e]: [string, any]) => (
+              <label class="choice choice--pill">
+                <input type="checkbox" name="extras" value={key} />
+                <span class="choice-body">
+                  <span class="choice-title">{e.name}</span>
+                  <span class="choice-add">+{money((pricing.extras as Record<string, number>)[key])}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="receipt" id="estimate" aria-labelledby="receipt-title">
+        <h3 id="receipt-title">{q.summaryTitle}</h3>
+        <p class="receipt-total">
+          <span data-total>{money(initial.total)}</span>
+          <span class="receipt-per">{q.perVisit}</span>
+        </p>
+        <dl class="receipt-lines">
+          <div><dt>{q.lineCleaning}</dt><dd data-line="cleaning">{money(initial.cleaning)}</dd></div>
+          <div data-row="discount" hidden><dt>{q.lineDiscount}</dt><dd data-line="discount">−{money(0)}</dd></div>
+          <div data-row="extras" hidden><dt>{q.lineExtras}</dt><dd data-line="extras">{money(0)}</dd></div>
+        </dl>
+        <a class="btn btn--dark receipt-book" href={initialLink} target="_blank" rel="noopener" data-book>
+          <img src="/icons/whatsapp.svg" alt="" width="22" height="22" />
+          {q.book}
+        </a>
+        <p class="receipt-hint">{q.bookHint}</p>
+        <p class="receipt-disclaimer">{q.disclaimer}</p>
+        <p class="visually-hidden" aria-live="polite" data-live></p>
+      </aside>
+    </div>
+
+    <div class="quote-bar" data-quote-bar>
+      <p><span class="quote-bar-label">{q.summaryTitle}</span> <strong data-total-bar>{money(initial.total)}</strong></p>
+      <a class="btn btn--dark" href={initialLink} target="_blank" rel="noopener" data-book>{q.book}</a>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ strings: q, pricing, phone: business.whatsapp, locale: t.locale }} is:inline>
+  window.__quoteConfig = { strings, pricing, phone, locale };
+</script>
+
+<script>
+  import { calculateQuote, formatMoney } from '../lib/quote.js';
+  import { buildMessage, whatsappUrl } from '../lib/whatsapp.js';
+
+  const { strings, pricing, phone, locale } = (window as any).__quoteConfig;
+  const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const money = (n: number) => formatMoney(n, pricing.currency, locale);
+
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel);
+  const totals = [$('[data-total]'), $('[data-total-bar]')];
+  let shownTotal = 0;
+  let liveTimer: number | undefined;
+
+  function readForm() {
+    const data = new FormData(form!);
+    return {
+      service: String(data.get('service')),
+      bedrooms: Number(data.get('bedrooms')),
+      bathrooms: Number(data.get('bathrooms')),
+      frequency: String(data.get('frequency')),
+      extras: data.getAll('extras').map(String),
+    };
+  }
+
+  // Counts the price up or down so the change is easy to see.
+  function animateTotal(to: number) {
+    const from = shownTotal;
+    shownTotal = to;
+    if (reduceMotion.matches || from === 0) {
+      totals.forEach((el) => el && (el.textContent = money(to)));
+      return;
+    }
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / 320);
+      const value = Math.round(from + (to - from) * (1 - (1 - p) ** 3));
+      totals.forEach((el) => el && (el.textContent = money(value)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function update() {
+    if (!form) return;
+    const quote = calculateQuote(readForm(), pricing);
+
+    // A move-out clean is one-time only: lock the plan choices.
+    const oneTime = !pricing.services[quote.input.service].recurring;
+    form.querySelectorAll<HTMLInputElement>('input[name="frequency"]').forEach((input) => {
+      input.disabled = oneTime && input.value !== 'once';
+      if (oneTime) input.checked = input.value === 'once';
+    });
+    $('[data-moveout-note]')!.hidden = !oneTime;
+
+    // Keep the number fields inside their limits.
+    (['bedrooms', 'bathrooms'] as const).forEach((name) => {
+      const input = form.elements.namedItem(name) as HTMLInputElement;
+      if (document.activeElement !== input) input.value = String(quote.input[name]);
+    });
+
+    animateTotal(quote.total);
+    $('[data-line="cleaning"]')!.textContent = money(quote.cleaning);
+    $('[data-line="discount"]')!.textContent = `−${money(quote.discount)}`;
+    $('[data-line="extras"]')!.textContent = money(quote.extras);
+    $<HTMLElement>('[data-row="discount"]')!.hidden = quote.discount === 0;
+    $<HTMLElement>('[data-row="extras"]')!.hidden = quote.extras === 0;
+
+    const link = whatsappUrl(phone, buildMessage(quote, strings, locale));
+    document.querySelectorAll<HTMLAnchorElement>('[data-book]').forEach((a) => (a.href = link));
+
+    // Screen readers hear the new price once the user stops changing things.
+    window.clearTimeout(liveTimer);
+    liveTimer = window.setTimeout(() => {
+      $('[data-live]')!.textContent = `${strings.live} ${money(quote.total)} ${strings.perVisit}`;
+    }, 500);
+  }
+
+  form?.addEventListener('input', update);
+  form?.addEventListener('change', update);
+  form?.addEventListener('submit', (e) => e.preventDefault());
+
+  document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target!) as HTMLInputElement;
+      const next = Number(input.value) + Number(btn.dataset.step);
+      input.value = String(Math.min(Number(input.max), Math.max(Number(input.min), next)));
+      update();
+    });
+  });
+
+  // The phone bar shows only while the quote is on screen and the receipt is not.
+  const bar = $<HTMLElement>('[data-quote-bar]');
+  const receipt = $('#estimate');
+  const section = $('#quote');
+  if (bar && receipt && section && 'IntersectionObserver' in window) {
+    let inSection = false;
+    let receiptVisible = false;
+    const sync = () => bar.classList.toggle('is-visible', inSection && !receiptVisible);
+    new IntersectionObserver(([e]) => ((inSection = e.isIntersecting), sync()), { threshold: 0.05 }).observe(section);
+    new IntersectionObserver(([e]) => ((receiptVisible = e.isIntersecting), sync()), { threshold: 0.3 }).observe(receipt);
+  }
+
+  shownTotal = 0;
+  update();
+</script>
+
+<style>
+  .quote-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+  }
+
+  .quote-form {
+    display: grid;
+    gap: 28px;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 12px;
+    font: 600 1.15rem/1.2 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .choice-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .choice-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .choice-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .choice {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .choice-body {
+    display: flex;
+    height: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-m);
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      transform 0.15s var(--ease);
+  }
+
+  .choice--card .choice-body {
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px;
+  }
+
+  .choice--pill .choice-body {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .choice:hover .choice-body {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .choice input:checked + .choice-body {
+    border-color: var(--accent);
+    background: #f4fbf7;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .choice input:focus-visible + .choice-body {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .choice input:disabled + .choice-body {
+    opacity: 0.45;
+    transform: none;
+    border-color: var(--line);
+    cursor: not-allowed;
+  }
+
+  .choice-title {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .choice-note {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .choice-price {
+    margin-top: auto;
+    padding-top: 8px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--sun);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .choice-add {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .form-note {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .steppers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 10px 10px 18px;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+
+  .stepper label {
+    font-weight: 600;
+  }
+
+  .stepper-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stepper input {
+    width: 3ch;
+    border: 0;
+    background: transparent;
+    font: 700 1.5rem/1 var(--font-display);
+    text-align: center;
+    color: var(--ink);
+    -moz-appearance: textfield;
+  }
+
+  .stepper input::-webkit-inner-spin-button,
+  .stepper input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .step-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 1.4rem/1 var(--font-text);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      transform 0.15s var(--ease);
+  }
+
+  .step-btn:hover {
+    background: var(--mint);
+  }
+
+  .step-btn:active {
+    transform: scale(0.92);
+  }
+
+  .receipt {
+    position: sticky;
+    top: 100px;
+    display: grid;
+    gap: 16px;
+    padding: clamp(24px, 3vw, 36px);
+    background: var(--paper);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+  }
+
+  .receipt h3 {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .receipt-total {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    font: 700 clamp(3.4rem, 6vw, 4.6rem)/1 var(--font-display);
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .receipt-per {
+    font: 500 1rem var(--font-text);
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .receipt-lines {
+    margin: 0;
+    padding-block: 14px;
+    border-block: 2px dashed var(--line);
+    display: grid;
+    gap: 6px;
+  }
+
+  .receipt-lines div {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .receipt-lines div[hidden] {
+    display: none;
+  }
+
+  .receipt-lines dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .receipt-book {
+    width: 100%;
+  }
+
+  .receipt-hint,
+  .receipt-disclaimer {
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .receipt-disclaimer {
+    padding: 12px 14px;
+    background: var(--sun-soft);
+    border-radius: var(--radius-s);
+    color: var(--ink);
+  }
+
+  .quote-bar {
+    display: none;
+  }
+
+  @media (max-width: 959px) {
+    .quote-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .receipt {
+      position: static;
+    }
+
+    .choice-grid--4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quote-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 10px 10px 18px;
+      background: var(--paper);
+      border-radius: 999px;
+      box-shadow: 0 8px 30px -6px rgb(16 48 42 / 0.35);
+      transform: translateY(140%);
+      visibility: hidden;
+      transition:
+        transform 0.25s var(--ease),
+        visibility 0.25s;
+    }
+
+    .quote-bar.is-visible {
+      transform: none;
+      visibility: visible;
+    }
+
+    .quote-bar p {
+      display: grid;
+      line-height: 1.1;
+    }
+
+    .quote-bar-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .quote-bar strong {
+      font: 700 1.5rem/1.1 var(--font-display);
+    }
+
+    .quote-bar .btn {
+      min-height: 48px;
+      padding-inline: 18px;
+      font-size: 0.95rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .choice-grid--3 {
+      grid-template-columns: 1fr;
+    }
+
+    fieldset:last-child .choice-grid--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steppers {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

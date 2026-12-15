@@ -1,0 +1,83 @@
+---
+const { t } = Astro.props;
+---
+
+<section id="areas" class="section areas" aria-labelledby="areas-title">
+  <div class="wrap areas-grid">
+    <div class="areas-copy">
+      <h2 id="areas-title">{t.areas.title}</h2>
+      <p class="lead">{t.areas.lead}</p>
+      <ul class="area-list">
+        {t.areas.list.map((name: string) => <li>{name}</li>)}
+      </ul>
+      <p class="hours">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        {t.areas.hours}
+      </p>
+    </div>
+    <div class="photo areas-photo">
+      <img
+        src="/img/vacuum-960.jpg"
+        srcset="/img/vacuum-500.jpg 500w, /img/vacuum-960.jpg 960w, /img/vacuum.jpg 1280w"
+        sizes="(max-width: 899px) 100vw, 45vw"
+        width="1280"
+        height="853"
+        alt={t.areas.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .areas-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+  }
+
+  .areas-copy {
+    display: grid;
+    gap: 24px;
+  }
+
+  .area-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .area-list li {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    font-weight: 500;
+  }
+
+  .hours {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .areas-photo {
+    aspect-ratio: 4 / 4.4;
+  }
+
+  @media (max-width: 899px) {
+    .areas-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .areas-photo {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+{
+  "currency": "USD",
+  "roundTo": 5,
+  "minimum": 110,
+  "bedrooms": { "min": 1, "max": 6, "default": 2 },
+  "bathrooms": { "min": 1, "max": 5, "default": 1 },
+  "services": {
+    "standard": { "base": 110, "perExtraBedroom": 20, "perExtraBathroom": 25, "recurring": true },
+    "deep": { "base": 180, "perExtraBedroom": 35, "perExtraBathroom": 40, "recurring": true },
+    "moveout": { "base": 240, "perExtraBedroom": 40, "perExtraBathroom": 45, "recurring": false }
+  },
+  "frequencies": {
+    "once": 0,
+    "weekly": 0.2,
+    "biweekly": 0.15,
+    "monthly": 0.1
+  },
+  "extras": {
+    "oven": 35,
+    "fridge": 30,
+    "windows": 45
+  }
+}

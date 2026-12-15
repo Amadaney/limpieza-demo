@@ -1,0 +1,79 @@
+---
+// Shared <head>: SEO, Open Graph, hreflang and the HouseCleaning structured data.
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import { business } from '../data/business.js';
+import pricing from '../data/pricing.json';
+
+interface Props {
+  lang: 'en' | 'es';
+  title: string;
+  description: string;
+  ogAlt: string;
+  areas: string[];
+}
+
+const { lang, title, description, ogAlt, areas } = Astro.props;
+const site = Astro.site ?? new URL('https://brillo-cleaning.example');
+const canonical = new URL(lang === 'en' ? '/' : '/es/', site).href;
+const enUrl = new URL('/', site).href;
+const esUrl = new URL('/es/', site).href;
+const ogImage = new URL('/img/hero-cabinets.jpg', site).href;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'HouseCleaning',
+  name: business.name,
+  url: canonical,
+  image: ogImage,
+  description,
+  telephone: `+${business.whatsapp}`,
+  email: business.email,
+  priceRange: business.priceRange,
+  currenciesAccepted: pricing.currency,
+  openingHours: business.openingHours,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: business.city,
+    addressRegion: business.region,
+    addressCountry: business.country,
+  },
+  areaServed: areas.map((name) => ({ '@type': 'Place', name: `${name}, ${business.city}` })),
+  knowsLanguage: ['en', 'es'],
+};
+---
+
+<!doctype html>
+<html lang={lang} data-type="service">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="page-type" content="service" />
+    <meta name="site-kind" content="other" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#FBFAF6" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" as="image" href="/img/hero-cabinets-960.jpg" imagesrcset="/img/hero-cabinets-500.jpg 500w, /img/hero-cabinets-960.jpg 960w, /img/hero-cabinets.jpg 1280w" imagesizes="(max-width: 899px) 100vw, 50vw" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

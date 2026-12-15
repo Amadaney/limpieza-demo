@@ -1,0 +1,141 @@
+---
+import Logo from './Logo.astro';
+import { business, photoCredits } from '../data/business.js';
+import { whatsappUrl } from '../lib/whatsapp.js';
+
+const { t } = Astro.props;
+const waLink = whatsappUrl(business.whatsapp, t.whatsappGreeting);
+---
+
+<section class="close" aria-labelledby="close-title">
+  <div class="wrap close-inner">
+    <h2 id="close-title">{t.close.title}</h2>
+    <div class="btn-row">
+      <a class="btn btn--dark" href="#quote">{t.close.primary}</a>
+      <a class="btn btn--ghost" href={waLink} target="_blank" rel="noopener">
+        <img src="/icons/whatsapp.svg" alt="" width="22" height="22" />
+        {t.close.secondary}
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer on-dark">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <Logo light />
+      <p>{t.footer.tagline}</p>
+    </div>
+    <div>
+      <h2 class="footer-title">{t.footer.contact}</h2>
+      <ul class="footer-links">
+        <li><a href={waLink} target="_blank" rel="noopener">WhatsApp {business.phoneDisplay}</a></li>
+        <li><a href={`mailto:${business.email}`}>{business.email}</a></li>
+        <li>{t.areas.hours}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="demo-note">{t.footer.demo}</p>
+    <p class="credits">
+      {t.footer.photos}: {photoCredits.author}, Wikimedia Commons,
+      <a href={photoCredits.licenceUrl} target="_blank" rel="noopener license">{photoCredits.licence}</a>. WhatsApp icon: gilbarbara/logos (CC0).
+    </p>
+  </div>
+</footer>
+
+<style>
+  .close {
+    background: var(--sun);
+    padding-block: clamp(72px, 10vw, 120px);
+  }
+
+  .close-inner {
+    display: grid;
+    gap: 32px;
+    justify-items: start;
+  }
+
+  .close h2 {
+    font-size: clamp(2.6rem, 6.5vw, 5.4rem);
+    max-width: 14ch;
+  }
+
+  .site-footer {
+    background: var(--ink);
+    color: #dfeae5;
+    padding-block: 64px 32px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+  }
+
+  .footer-brand {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+
+  .footer-title {
+    font-size: 1rem;
+    letter-spacing: 0;
+    color: var(--sun);
+    margin-bottom: 12px;
+  }
+
+  .footer-links {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-links li {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .footer-links a,
+  .credits a {
+    color: #fff;
+    text-underline-offset: 3px;
+  }
+
+  .footer-links a:hover {
+    color: var(--sun);
+  }
+
+  .footer-bottom {
+    display: grid;
+    gap: 8px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    font-size: 0.92rem;
+  }
+
+  .demo-note {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .credits {
+    color: #b9cec6;
+  }
+
+  @media (max-width: 720px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .close .btn-row,
+    .close .btn {
+      width: 100%;
+    }
+  }
+</style>

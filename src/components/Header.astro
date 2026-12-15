@@ -1,0 +1,235 @@
+---
+import Logo from './Logo.astro';
+
+const { t } = Astro.props;
+const home = t.lang === 'en' ? '/' : '/es/';
+const other = t.lang === 'en' ? '/es/' : '/';
+const otherLang = t.lang === 'en' ? 'es' : 'en';
+---
+
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a class="brand" href={home} aria-label="Brillo Cleaning Co.">
+      <Logo />
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+      <span class="menu-icon" aria-hidden="true"></span>
+      <span data-menu-label data-open={t.nav.close} data-closed={t.nav.menu}>{t.nav.menu}</span>
+    </button>
+
+    <nav id="site-menu" class="site-nav" aria-label={t.nav.label} data-menu>
+      <ul>
+        <li><a href="#quote">{t.nav.quote}</a></li>
+        <li><a href="#how">{t.nav.how}</a></li>
+        <li><a href="#areas">{t.nav.areas}</a></li>
+        <li><a href="#faq">{t.nav.faq}</a></li>
+      </ul>
+      <a class="lang-switch" href={other} hreflang={otherLang} lang={otherLang} aria-label={t.nav.switchToFull}>
+        {t.nav.switchTo}
+      </a>
+      <a class="btn header-cta" href="#quote">{t.nav.cta}</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* Solid on purpose: backdrop-filter would trap the fixed phone menu inside the header. */
+    background: var(--bg);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 76px;
+  }
+
+  .brand {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav ul a,
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    text-decoration: none;
+    font-weight: 500;
+    background: linear-gradient(var(--sun), var(--sun)) no-repeat 12px calc(100% - 8px) / 0 3px;
+    transition: background-size 0.25s var(--ease);
+  }
+
+  .site-nav ul a:hover,
+  .lang-switch:hover {
+    background-size: calc(100% - 24px) 3px;
+  }
+
+  .lang-switch {
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+    background-position: 24px calc(100% - 8px);
+  }
+
+  .lang-switch:hover {
+    background-size: calc(100% - 36px) 3px;
+  }
+
+  .header-cta {
+    min-height: 46px;
+    padding-inline: 20px;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  @media (max-width: 959px) {
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 18px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font: 600 1rem var(--font-text);
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+
+    .menu-icon,
+    .menu-icon::before {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: currentColor;
+      transition: transform 0.2s var(--ease);
+    }
+
+    .menu-icon::before {
+      content: '';
+      transform: translateY(5px);
+    }
+
+    .menu-icon {
+      transform: translateY(-3px);
+    }
+
+    [aria-expanded='true'] .menu-icon {
+      transform: rotate(45deg);
+    }
+
+    [aria-expanded='true'] .menu-icon::before {
+      transform: rotate(-90deg);
+    }
+
+    .site-nav {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 20px;
+      padding: 96px var(--gutter) 40px;
+      background: var(--bg);
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.2s,
+        visibility 0.2s;
+    }
+
+    .site-nav.is-open {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .site-nav ul {
+      flex-direction: column;
+    }
+
+    .site-nav ul a {
+      font: 600 2rem/1.1 var(--font-display);
+      padding: 8px 0;
+      background-position: 0 calc(100% - 4px);
+    }
+
+    .site-nav ul a:hover {
+      background-size: 100% 3px;
+    }
+
+    .lang-switch {
+      border: 0;
+      padding-left: 0;
+      background-position: 0 calc(100% - 8px);
+    }
+
+    .header-cta {
+      min-height: 56px;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+
+  const setOpen = (open: boolean) => {
+    if (!toggle || !menu || !label) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+    label.textContent = (open ? label.dataset.open : label.dataset.closed) ?? '';
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
