@@ -1,5 +1,7 @@
 # Brillo Cleaning Co. (demo)
 
+**🔗 Live demo / Demo en vivo: [brillo-cleaning-demo.netlify.app](https://brillo-cleaning-demo.netlify.app)** · Guía en español: [GUIA-ES.md](GUIA-ES.md)
+
 A bilingual (English / Spanish) landing page for a home-cleaning business, built as a **template to sell to home-service businesses**: cleaning, and easy to adapt to landscaping, painting or plumbing.
 
 The star is an **instant quote**: the visitor picks the type of cleaning, bedrooms, bathrooms, how often and extras, sees the price in USD update live, and taps **Book this quote** to open WhatsApp with every detail already written.
