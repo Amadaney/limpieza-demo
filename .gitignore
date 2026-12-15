@@ -19,3 +19,6 @@ dist/
 shots/
 .claude/
 npm-debug.log*
+
+# Netlify CLI (local)
+.netlify/
