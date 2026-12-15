@@ -1,0 +1,37 @@
+---
+// The whole page. Both routes (/ and /es/) render this with a different language.
+import Layout from '../layouts/Layout.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Quote from './Quote.astro';
+import Steps from './Steps.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import Areas from './Areas.astro';
+import Guarantee from './Guarantee.astro';
+import Reviews from './Reviews.astro';
+import Faq from './Faq.astro';
+import Footer from './Footer.astro';
+import { strings } from '../i18n/strings.js';
+
+interface Props {
+  lang: 'en' | 'es';
+}
+
+const t = strings[Astro.props.lang];
+---
+
+<Layout lang={t.lang} title={t.meta.title} description={t.meta.description} ogAlt={t.meta.ogAlt} areas={t.areas.list}>
+  <a class="skip-link" href="#main">{t.skip}</a>
+  <Header t={t} />
+  <main id="main" tabindex="-1">
+    <Hero t={t} />
+    <Quote t={t} />
+    <Steps t={t} />
+    <BeforeAfter t={t} />
+    <Areas t={t} />
+    <Guarantee t={t} />
+    <Reviews t={t} />
+    <Faq t={t} />
+  </main>
+  <Footer t={t} />
+</Layout>

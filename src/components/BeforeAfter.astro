@@ -1,0 +1,201 @@
+---
+// Before/after slider. A native <input type="range"> does the work, so it is
+// operable with the keyboard (arrows, Home, End) and read by screen readers.
+// DEMO NOTE: the "before" layer is the same photo with a CSS filter and grime.
+// For a real client, put two real photos of the same spot in /img and set both src.
+const { t } = Astro.props;
+const b = t.beforeAfter;
+---
+
+<section class="section section--surface ba-section" aria-labelledby="ba-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="ba-title">{b.title}</h2>
+      <p class="lead">{b.lead}</p>
+    </div>
+
+    <div class="ba" style="--pos: 50%" data-ba>
+      <img
+        class="ba-img ba-after"
+        src="/img/kitchen.jpg"
+        srcset="/img/kitchen-500.jpg 500w, /img/kitchen-960.jpg 960w, /img/kitchen.jpg 1280w"
+        sizes="(max-width: 1279px) 100vw, 1200px"
+        width="1280"
+        height="848"
+        alt={b.alt}
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="ba-before" aria-hidden="true">
+        <img
+          class="ba-img"
+          src="/img/kitchen.jpg"
+          srcset="/img/kitchen-500.jpg 500w, /img/kitchen-960.jpg 960w, /img/kitchen.jpg 1280w"
+          sizes="(max-width: 1279px) 100vw, 1200px"
+          width="1280"
+          height="848"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="ba-grime"></span>
+      </div>
+      <span class="ba-tag ba-tag--before" aria-hidden="true">{b.before}</span>
+      <span class="ba-tag ba-tag--after" aria-hidden="true">{b.after}</span>
+      <span class="ba-handle" aria-hidden="true"><span></span></span>
+      <label class="visually-hidden" for="ba-range">{b.label}</label>
+      <input
+        id="ba-range"
+        class="ba-range"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-describedby="ba-hint"
+        aria-valuetext={`50% ${b.before}`}
+        data-before={b.before}
+      />
+    </div>
+    <p id="ba-hint" class="ba-hint">{b.hint}</p>
+  </div>
+</section>
+
+<style>
+  .ba {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-l);
+    aspect-ratio: 16 / 9;
+    max-height: min(620px, 66vh);
+    width: 100%;
+    background: var(--line);
+    user-select: none;
+  }
+
+  .ba-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ba-before {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+
+  .ba-before .ba-img {
+    filter: sepia(0.55) saturate(0.7) brightness(0.78) contrast(0.9);
+  }
+
+  .ba-grime {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: multiply;
+    background:
+      radial-gradient(ellipse 18% 12% at 22% 58%, rgb(120 90 40 / 0.45), transparent 70%),
+      radial-gradient(ellipse 14% 9% at 48% 62%, rgb(110 80 30 / 0.4), transparent 70%),
+      radial-gradient(ellipse 10% 16% at 70% 35%, rgb(100 80 40 / 0.35), transparent 70%),
+      radial-gradient(ellipse 26% 8% at 40% 70%, rgb(90 70 40 / 0.35), transparent 70%),
+      radial-gradient(ellipse 8% 20% at 12% 30%, rgb(110 90 50 / 0.3), transparent 70%),
+      linear-gradient(rgb(140 110 60 / 0.18), rgb(80 60 30 / 0.28));
+  }
+
+  .ba-tag {
+    position: absolute;
+    top: 16px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  .ba-tag--before {
+    left: 16px;
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .ba-tag--after {
+    right: 16px;
+    background: var(--sun);
+    color: var(--ink);
+  }
+
+  .ba-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 4px;
+    margin-left: -2px;
+    background: #fff;
+    pointer-events: none;
+  }
+
+  .ba-handle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+
+  .ba-handle span::before {
+    content: '‹ ›';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 700 1.3rem/1 var(--font-text);
+    letter-spacing: 4px;
+    color: var(--ink);
+  }
+
+  .ba:has(.ba-range:focus-visible) .ba-handle span {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .ba-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .ba-hint {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 640px) {
+    .ba {
+      aspect-ratio: 4 / 3.6;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((ba) => {
+    const range = ba.querySelector<HTMLInputElement>('.ba-range');
+    if (!range) return;
+    const sync = () => {
+      ba.style.setProperty('--pos', `${range.value}%`);
+      range.setAttribute('aria-valuetext', `${range.value}% ${range.dataset.before}`);
+    };
+    range.addEventListener('input', sync);
+    sync();
+  });
+</script>

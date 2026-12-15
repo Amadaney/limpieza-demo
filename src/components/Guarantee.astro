@@ -1,0 +1,98 @@
+---
+const { t } = Astro.props;
+---
+
+<section class="section guarantee on-dark" aria-labelledby="guarantee-title">
+  <div class="wrap guarantee-grid">
+    <div class="photo guarantee-photo">
+      <img
+        src="/img/coffee-table-960.jpg"
+        srcset="/img/coffee-table-500.jpg 500w, /img/coffee-table-960.jpg 960w, /img/coffee-table.jpg 1280w"
+        sizes="(max-width: 899px) 100vw, 45vw"
+        width="1280"
+        height="853"
+        alt={t.guarantee.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="guarantee-copy">
+      <h2 id="guarantee-title">{t.guarantee.title}</h2>
+      <p class="guarantee-lead">{t.guarantee.lead}</p>
+      <ul class="points">
+        {t.guarantee.points.map((p: { title: string; text: string }) => (
+          <li>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .guarantee {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .guarantee-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
+  }
+
+  .guarantee-photo {
+    aspect-ratio: 4 / 4.6;
+    background: #1d443c;
+  }
+
+  .guarantee-copy {
+    display: grid;
+    gap: 24px;
+  }
+
+  .guarantee h2 {
+    color: var(--sun);
+  }
+
+  .guarantee-lead {
+    font-size: 1.2rem;
+    color: #e3efe9;
+  }
+
+  .points {
+    display: grid;
+    gap: 0;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    padding-block: 18px;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+  }
+
+  .points h3 {
+    font-size: 1.15rem;
+    margin-bottom: 4px;
+  }
+
+  .points p {
+    color: #cfe0d9;
+  }
+
+  @media (max-width: 899px) {
+    .guarantee-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .guarantee-photo {
+      aspect-ratio: 3 / 2;
+      order: 2;
+    }
+  }
+</style>
