@@ -1,201 +1,71 @@
 ---
-// Before/after slider. A native <input type="range"> does the work, so it is
-// operable with the keyboard (arrows, Home, End) and read by screen readers.
-// DEMO NOTE: the "before" layer is the same photo with a CSS filter and grime.
-// For a real client, put two real photos of the same spot in /img and set both src.
+// Before/after slider next to the list of what each cleaning covers.
+// A native <input type="range"> does the work: keyboard and screen readers included.
+// DEMO NOTE: the "before" photo is made with tools/dirty.mjs. For a real client,
+// use two real photos of the same spot.
+import { Image } from 'astro:assets';
+import after from '../assets/photos/kitchen.jpg';
+import before from '../assets/photos/kitchen-dirty.jpg';
+import { formatMoney } from '../lib/quote.js';
+import pricing from '../data/pricing.json';
+
 const { t } = Astro.props;
 const b = t.beforeAfter;
+const services = Object.keys(pricing.services);
+const extras = Object.entries(pricing.extras)
+  .map(([key, price]) => `${t.quote.extras[key].name.toLowerCase()} ${formatMoney(price, pricing.currency, t.locale)}`)
+  .join(', ');
+const photo = { widths: [500, 900, 1400], sizes: '(min-width: 1000px) 50vw, 96vw', format: 'webp', quality: 68 } as const;
 ---
 
-<section class="section section--surface ba-section" aria-labelledby="ba-title">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="ba-title">{b.title}</h2>
-      <p class="lead">{b.lead}</p>
-    </div>
-
-    <div class="ba" style="--pos: 50%" data-ba>
-      <img
-        class="ba-img ba-after"
-        src="/img/kitchen.jpg"
-        srcset="/img/kitchen-500.jpg 500w, /img/kitchen-960.jpg 960w, /img/kitchen.jpg 1280w"
-        sizes="(max-width: 1279px) 100vw, 1200px"
-        width="1280"
-        height="848"
-        alt={b.alt}
-        loading="lazy"
-        decoding="async"
-      />
-      <div class="ba-before" aria-hidden="true">
-        <img
-          class="ba-img"
-          src="/img/kitchen.jpg"
-          srcset="/img/kitchen-500.jpg 500w, /img/kitchen-960.jpg 960w, /img/kitchen.jpg 1280w"
-          sizes="(max-width: 1279px) 100vw, 1200px"
-          width="1280"
-          height="848"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-        <span class="ba-grime"></span>
+<section id="included" class="section included" aria-labelledby="included-title">
+  <div class="wrap included-grid">
+    <h2 id="included-title">{b.title}</h2>
+    <div class="ba-block">
+      <div class="ba" style="--pos: 50%" data-ba>
+        <Image src={after} alt={b.alt} {...photo} />
+        <Image class="ba-before" src={before} alt="" {...photo} />
+        <span class="ba-tag" aria-hidden="true">{b.before}</span>
+        <span class="ba-tag ba-tag-after" aria-hidden="true">{b.after}</span>
+        <span class="ba-handle" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="m9 6-5 6 5 6M15 6l5 6-5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+        <label class="visually-hidden" for="ba-range">{b.label}</label>
+        <input id="ba-range" type="range" min="0" max="100" value="50" autocomplete="off" aria-describedby="ba-hint" aria-valuetext={`50% ${b.before}`} data-before={b.before} />
       </div>
-      <span class="ba-tag ba-tag--before" aria-hidden="true">{b.before}</span>
-      <span class="ba-tag ba-tag--after" aria-hidden="true">{b.after}</span>
-      <span class="ba-handle" aria-hidden="true"><span></span></span>
-      <label class="visually-hidden" for="ba-range">{b.label}</label>
-      <input
-        id="ba-range"
-        class="ba-range"
-        type="range"
-        min="0"
-        max="100"
-        value="50"
-        aria-describedby="ba-hint"
-        aria-valuetext={`50% ${b.before}`}
-        data-before={b.before}
-      />
+      <p id="ba-hint" class="small">{b.hint}</p>
     </div>
-    <p id="ba-hint" class="ba-hint">{b.hint}</p>
+    <div>
+      <table class="tasks">
+        <thead>
+          <tr><th scope="col"><span class="visually-hidden">{b.task}</span></th>{services.map((s) => <th scope="col">{b.short[s]}</th>)}</tr>
+        </thead>
+        <tbody>
+          {b.tasks.map((task: { name: string; in: string[] }) => (
+            <tr>
+              <th scope="row">{task.name}</th>
+              {services.map((s) => (
+                <td>
+                  {task.in.includes(s) ? (
+                    <svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label={b.yes}><path d="m5 12.500 4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  ) : (
+                    <span class="visually-hidden">{b.no}</span>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="tasks-extra">{b.extras(extras)}</p>
+    </div>
   </div>
 </section>
 
-<style>
-  .ba {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-l);
-    aspect-ratio: 16 / 9;
-    max-height: min(620px, 66vh);
-    width: 100%;
-    background: var(--line);
-    user-select: none;
-  }
-
-  .ba-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .ba-before {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
-  }
-
-  .ba-before .ba-img {
-    filter: sepia(0.55) saturate(0.7) brightness(0.78) contrast(0.9);
-  }
-
-  .ba-grime {
-    position: absolute;
-    inset: 0;
-    mix-blend-mode: multiply;
-    background:
-      radial-gradient(ellipse 18% 12% at 22% 58%, rgb(120 90 40 / 0.45), transparent 70%),
-      radial-gradient(ellipse 14% 9% at 48% 62%, rgb(110 80 30 / 0.4), transparent 70%),
-      radial-gradient(ellipse 10% 16% at 70% 35%, rgb(100 80 40 / 0.35), transparent 70%),
-      radial-gradient(ellipse 26% 8% at 40% 70%, rgb(90 70 40 / 0.35), transparent 70%),
-      radial-gradient(ellipse 8% 20% at 12% 30%, rgb(110 90 50 / 0.3), transparent 70%),
-      linear-gradient(rgb(140 110 60 / 0.18), rgb(80 60 30 / 0.28));
-  }
-
-  .ba-tag {
-    position: absolute;
-    top: 16px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    pointer-events: none;
-  }
-
-  .ba-tag--before {
-    left: 16px;
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .ba-tag--after {
-    right: 16px;
-    background: var(--sun);
-    color: var(--ink);
-  }
-
-  .ba-handle {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--pos);
-    width: 4px;
-    margin-left: -2px;
-    background: #fff;
-    pointer-events: none;
-  }
-
-  .ba-handle span {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 56px;
-    height: 56px;
-    margin: -28px 0 0 -28px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: var(--shadow);
-  }
-
-  .ba-handle span::before {
-    content: '‹ ›';
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font: 700 1.3rem/1 var(--font-text);
-    letter-spacing: 4px;
-    color: var(--ink);
-  }
-
-  .ba:has(.ba-range:focus-visible) .ba-handle span {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  .ba-range {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: ew-resize;
-  }
-
-  .ba-hint {
-    margin-top: 14px;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  @media (max-width: 640px) {
-    .ba {
-      aspect-ratio: 4 / 3.6;
-    }
-  }
-</style>
-
 <script>
   document.querySelectorAll<HTMLElement>('[data-ba]').forEach((ba) => {
-    const range = ba.querySelector<HTMLInputElement>('.ba-range');
-    if (!range) return;
-    const sync = () => {
+    const range = ba.querySelector('input')!;
+    range.addEventListener('input', () => {
       ba.style.setProperty('--pos', `${range.value}%`);
       range.setAttribute('aria-valuetext', `${range.value}% ${range.dataset.before}`);
-    };
-    range.addEventListener('input', sync);
-    sync();
+    });
   });
 </script>

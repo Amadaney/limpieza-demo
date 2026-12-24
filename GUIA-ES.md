@@ -14,6 +14,8 @@ src/
   data/business.js      ← nombre, WhatsApp, correo, horario
   i18n/strings.js       ← TODO el texto, en inglés (en) y español (es)
   lib/quote.js          ← la lógica del precio (funciones puras)
+  lib/wipe.js           ← cuánto vidrio de la portada ya está limpio
+  scripts/window.js     ← dibuja y borra la suciedad de la ventana
   lib/whatsapp.js       ← arma el mensaje y el link wa.me
   components/*.astro    ← una sección por archivo
   components/HomePage.astro ← junta todas las secciones
@@ -22,7 +24,8 @@ src/
   layouts/Layout.astro  ← <head>: SEO, Open Graph, datos estructurados
   styles/global.css     ← colores, fuentes, botones, foco
 tests/                  ← pruebas con Vitest
-public/img/             ← fotos
+  assets/photos/        ← fotos (autores en data/photos.js)
+tools/dirty.mjs         ← crea la versión sucia de una foto
 ```
 
 ## 3. Cómo funciona el idioma
@@ -54,7 +57,7 @@ Son **funciones puras**: reciben datos y devuelven datos, sin tocar la página. 
   total = máximo(total, mínimo)  y redondeado a múltiplos de 5
   ```
 
-  Devuelve todo el desglose (`cleaning`, `discount`, `extras`, `total`) para mostrarlo en el recibo.
+  Devuelve todo el desglose (`cleaning`, `discount`, `extras`, `adjustment`, `total`) para mostrarlo en el recibo. `adjustment` es la diferencia por redondeo o por visita mínima: así las líneas siempre suman el total.
 - `formatMoney(1250)` → `"$1,250"` con `Intl.NumberFormat`, la herramienta del navegador para formatear dinero.
 
 **Decisión que puedes defender:** el descuento no se aplica a los extras. Así el negocio no pierde dinero en trabajos fijos como limpiar un horno.
@@ -67,7 +70,7 @@ Son **funciones puras**: reciben datos y devuelven datos, sin tocar la página. 
 ### La parte visual: `src/components/Quote.astro`
 
 1. Astro genera el HTML con un precio inicial ya calculado. **Si el JavaScript falla, el botón igual funciona** (envía la cotización inicial).
-2. Un `<script is:inline define:vars>` pasa al navegador los textos y las tarifas del idioma actual.
+2. El formulario lleva los textos y las tarifas del idioma en `data-config` (JSON). Antes era un script en línea; se cambió porque la CSP bloquea código dentro del HTML.
 3. El `<script>` normal importa `calculateQuote` y `buildMessage` (los mismos que se prueban) y, en cada `input`/`change` del formulario:
    - lee el formulario con `FormData`,
    - calcula,
@@ -78,17 +81,28 @@ Son **funciones puras**: reciben datos y devuelven datos, sin tocar la página. 
 
 **Por qué radios y checkboxes nativos:** funcionan con teclado y lector de pantalla sin código extra. Solo los escondemos visualmente y dibujamos la "tarjeta" con CSS (`input:checked + .choice-body`).
 
+## 4b. La ventana de la portada (`Hero.astro` + `scripts/window.js`)
+
+Debajo hay una foto normal. Encima, un `<canvas>` con la misma foto sucia. Al pasar el mouse o el dedo, el canvas se borra con `globalCompositeOperation = 'destination-out'` y aparece la foto limpia.
+
+- **¿Cómo sabe cuánto falta?** `lib/wipe.js` divide el vidrio en una cuadrícula y marca las casillas tocadas. Es mucho más barato que leer los píxeles del canvas, y se puede probar sin navegador. Al 62 % el resto se limpia solo.
+- **Teclado:** el botón "Límpiala por mí" hace lo mismo.
+- **Celular:** `touch-action: pan-y` deja bajar por la página; los movimientos hacia los lados limpian.
+- **Sin JavaScript** la ventana aparece limpia. Con movimiento reducido, el trazo de ejemplo sale ya hecho y el botón limpia de una vez.
+
+Para usar otra foto: guárdala como `living-room.jpg` y corre `node tools/dirty.mjs living-room glass`.
+
 ## 5. El slider antes/después (`BeforeAfter.astro`)
 
-Es un `<input type="range">` transparente encima de dos capas de la misma foto. Al moverlo cambia la variable CSS `--pos`, y la capa "antes" se recorta con `clip-path: inset(0 calc(100% - var(--pos)) 0 0)`. Como es un input nativo, ya funciona con flechas, Inicio y Fin. Cuando tiene foco, el círculo del medio muestra el anillo (`:has(.ba-range:focus-visible)`).
+Es un `<input type="range">` transparente encima de dos fotos. Al moverlo cambia la variable CSS `--pos`, y la capa "antes" se recorta con `clip-path: inset(0 calc(100% - var(--pos)) 0 0)`. Como es un input nativo, ya funciona con flechas, Inicio y Fin. Cuando tiene foco, el círculo del medio muestra el anillo (`:has(.ba-range:focus-visible)`).
 
-**Ojo, sé honesta si te preguntan:** la foto "antes" es la misma foto con un filtro CSS y manchas dibujadas. Para un cliente real se ponen dos fotos reales del mismo lugar.
+**Ojo, sé honesta si te preguntan:** la foto "antes" es la misma foto ensuciada con `node tools/dirty.mjs kitchen grease`. Para un cliente real se ponen dos fotos reales del mismo lugar.
 
 ## 6. Accesibilidad (lo que puedes decir que hiciste)
 
 - Enlace "Saltar al contenido" al presionar Tab.
-- Foco visible en todo (`:focus-visible`), verde sobre claro y amarillo sobre oscuro.
-- Contraste AA medido: texto 13.6:1, gris 6.5:1, botón verde con texto blanco 6.2:1.
+- Foco visible en todo (`:focus-visible`).
+- Contraste AA revisado con axe en celular y escritorio.
 - Menú móvil con `aria-expanded`, se cierra con Escape y devuelve el foco al botón.
 - FAQ con `<details>` nativo.
 - Todas las animaciones se apagan con `prefers-reduced-motion`.
@@ -104,7 +118,7 @@ En `Layout.astro`: `<title>`, `description`, `canonical`, `hreflang` (en, es, x-
 npm test
 ```
 
-20 pruebas en `tests/`. Las de `quote.test.js` usan **su propia lista de precios fija**, así si la clienta cambia `pricing.json` las pruebas no se rompen. Hay además dos pruebas que revisan que el `pricing.json` real tenga todos los precios que la página necesita.
+27 pruebas en `tests/`. Las de `quote.test.js` usan **su propia lista de precios fija**, así si la clienta cambia `pricing.json` las pruebas no se rompen. Hay además dos pruebas que revisan que el `pricing.json` real tenga todos los precios que la página necesita.
 
 Preguntas típicas de entrevista y tu respuesta corta:
 
@@ -117,4 +131,4 @@ Preguntas típicas de entrevista y tu respuesta corta:
 1. `pricing.json`: cambia los `services` (por ejemplo `lawn`, `hedges`, `cleanup`) y los `extras`.
 2. `strings.js`: cambia nombres de servicios, textos y preguntas.
 3. Si la unidad no es "habitaciones/baños" (por ejemplo metros cuadrados), cambia los dos `stepper` de `Quote.astro` y la fórmula de `calculateQuote`, y actualiza las pruebas primero.
-4. Fotos en `public/img`, colores en `global.css`, datos en `business.js`.
+4. Fotos en `src/assets/photos`, colores en `global.css`, datos en `business.js`.

@@ -1,98 +1,42 @@
 ---
+// Three steps shown with the real things: the total, the WhatsApp message the tool writes, the team.
+import { Image } from 'astro:assets';
+import bedroom from '../assets/photos/bedroom.jpg';
+import { calculateQuote, formatMoney } from '../lib/quote.js';
+import { buildMessage } from '../lib/whatsapp.js';
+import pricing from '../data/pricing.json';
+
 const { t } = Astro.props;
+const quote = calculateQuote({ service: 'deep', bedrooms: 3, bathrooms: 2, frequency: 'once', extras: ['oven'] }, pricing);
+const message = buildMessage(quote, t.quote, t.locale);
 ---
 
 <section id="how" class="section how" aria-labelledby="how-title">
-  <div class="wrap how-grid">
-    <div class="how-side">
-      <h2 id="how-title">{t.how.title}</h2>
-      <div class="photo how-photo">
-        <img
-          src="/img/counter-960.jpg"
-          srcset="/img/counter-500.jpg 500w, /img/counter-960.jpg 960w, /img/counter.jpg 1280w"
-          sizes="(max-width: 899px) 100vw, 45vw"
-          width="1280"
-          height="853"
-          alt={t.how.alt}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-    </div>
-    <ol class="steps">
-      {t.how.steps.map((step: { title: string; text: string }, i: number) => (
-        <li class="step">
-          <span class="step-num" aria-hidden="true">{i + 1}</span>
-          <div>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-          </div>
-        </li>
-      ))}
+  <div class="wrap">
+    <h2 id="how-title">{t.how.title}</h2>
+    <ol class="steps" role="list">
+      <li>
+        <div class="step-show step-price" aria-hidden="true">
+          <span>{t.quote.services.deep.name}</span>
+          <strong>{formatMoney(quote.total, pricing.currency, t.locale)}</strong>
+          <span>{t.quote.rooms(3, 2)}</span>
+        </div>
+        <h3>{t.how.steps[0].title}</h3>
+        <p>{t.how.steps[0].text}</p>
+      </li>
+      <li>
+        <div class="step-show step-chat" aria-hidden="true">
+          <p class="bubble bubble-out">{message}</p>
+          <p class="bubble">{t.how.reply}</p>
+        </div>
+        <h3>{t.how.steps[1].title}</h3>
+        <p>{t.how.steps[1].text}</p>
+      </li>
+      <li>
+        <Image class="step-show" src={bedroom} alt={t.how.alt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 32vw, 96vw" format="webp" quality={68} />
+        <h3>{t.how.steps[2].title}</h3>
+        <p>{t.how.steps[2].text}</p>
+      </li>
     </ol>
   </div>
 </section>
-
-<style>
-  .how-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, 6vw, 88px);
-    align-items: center;
-  }
-
-  .how-side {
-    display: grid;
-    gap: 36px;
-  }
-
-  .how-photo {
-    aspect-ratio: 3 / 2;
-  }
-
-  .steps {
-    display: grid;
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .step {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 20px;
-    padding: 28px;
-    border: 2px solid var(--line);
-    border-radius: var(--radius-l);
-    background: var(--paper);
-  }
-
-  .step h3 {
-    margin-bottom: 6px;
-  }
-
-  .step p {
-    color: var(--muted);
-  }
-
-  .step-num {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--sun);
-    font: 700 1.6rem/1 var(--font-display);
-  }
-
-  @media (max-width: 899px) {
-    .how-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .step {
-      padding: 22px;
-    }
-  }
-</style>

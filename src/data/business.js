@@ -14,11 +14,3 @@ export const business = {
   openingHours: ['Mo-Sa 08:00-18:00'],
   priceRange: '$$',
 };
-
-// Credits for the photographs (all CC BY 2.0, Wikimedia Commons). Shown in the footer and the README.
-export const photoCredits = {
-  author: 'Shixart1985',
-  licence: 'CC BY 2.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by/2.0/',
-  source: 'https://commons.wikimedia.org/wiki/User:Shixart1985',
-};

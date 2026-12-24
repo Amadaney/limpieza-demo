@@ -83,6 +83,9 @@ export function calculateQuote(rawInput, pricing) {
     discountRate,
     discount,
     extras,
+    // Difference between the lines and the total, so the receipt always adds up.
+    adjustment: total - beforeMinimum,
+    isMinimum: beforeMinimum < pricing.minimum,
     total,
   };
 }

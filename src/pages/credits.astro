@@ -1,0 +1,28 @@
+---
+// Photo credits: author, licence and source of every photograph.
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { credits } from '../data/photos.js';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+---
+
+<Layout lang="en" title="Photo credits | Brillo demo" description="Authors and licences of the photos on the Brillo Cleaning Co. demo website." noindex>
+  <main id="main" class="wrap credits">
+    <p><a class="text-link" href="/">Back to Brillo</a></p>
+    <h1>Photo credits</h1>
+    <p class="lead">Brillo Cleaning Co. is a fictional business made for a portfolio. The people in these photos are not its staff or its clients. The dirt on the window and in the kitchen was added for this demo.</p>
+    <ul role="list">
+      {credits.map((c) => (
+        <li>
+          <Image src={files[`../assets/photos/${c.file}.jpg`].default} alt="" width={240} height={240} format="webp" />
+          <div>
+            <a class="text-link" href={c.page} rel="noopener">{c.title}</a>
+            <p>{c.by}, <a href={c.licenceUrl} rel="license noopener">{c.licence}</a></p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p>WhatsApp is a trademark of its owner. Fonts: Bagel Fat One, Figtree and Spline Sans Mono, SIL Open Font License.</p>
+  </main>
+</Layout>

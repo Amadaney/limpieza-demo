@@ -88,6 +88,15 @@ describe('calculateQuote', () => {
     expect(q.total).toBe(155);
   });
 
+  it('explains every dollar: the lines add up to the total', () => {
+    const rounded = calculateQuote({ service: 'deep', bedrooms: 3, bathrooms: 2, frequency: 'weekly', extras: ['oven'] }, pricing);
+    expect(rounded.cleaning - rounded.discount + rounded.extras + rounded.adjustment).toBe(rounded.total);
+    expect([rounded.adjustment, rounded.isMinimum]).toEqual([-2, false]);
+
+    const minimum = calculateQuote({ ...base, frequency: 'weekly' }, pricing);
+    expect([minimum.adjustment, minimum.isMinimum]).toEqual([22, true]);
+  });
+
   it('books a move-out clean once, with no discount', () => {
     const q = calculateQuote({ ...base, service: 'moveout', frequency: 'weekly' }, pricing);
     expect(q.input.frequency).toBe('once');
