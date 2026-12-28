@@ -11,7 +11,8 @@ const en = {
     ogAlt: 'A dirty window wiped clean, with a family in a bright living room behind it',
   },
   skip: 'Skip to content',
-  notice: 'Demo website. Brillo Cleaning Co. is not a real business.',
+  notice: 'Demo: yours could look like this.',
+  noticeMore: 'How it works',
   nav: {
     label: 'Main',
     quote: 'Prices',
@@ -173,7 +174,8 @@ const es = {
     ogAlt: 'Una ventana sucia recién limpiada, con una familia en una sala luminosa detrás',
   },
   skip: 'Saltar al contenido',
-  notice: 'Web de demostración. Brillo Cleaning Co. no es un negocio real.',
+  notice: 'Demo: así puede verse la tuya.',
+  noticeMore: 'Cómo funciona',
   nav: {
     label: 'Principal',
     quote: 'Precios',

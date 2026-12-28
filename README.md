@@ -73,3 +73,7 @@ npm run build    # static site in dist/
 - An optional calendar step (Cal.com or Google Calendar) for clients who prefer to pick a day online.
 - Zip-code check for the service area.
 - Automated accessibility checks (axe) in CI next to the unit tests.
+
+## Demo mode
+
+WhatsApp, phone and email buttons stay on the page and show how the message would reach the business. For a real client, delete `src/scripts/demo.js`, `src/styles/demo.css` and their lines in `src/layouts/Layout.astro`, remove the `notice` bar and change `og:title`. The buttons then open WhatsApp for real.

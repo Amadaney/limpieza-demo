@@ -21,7 +21,7 @@ const t = strings[Astro.props.lang];
 
 <Layout lang={t.lang} title={t.meta.title} description={t.meta.description} ogAlt={t.meta.ogAlt} areas={t.areas.list}>
   <a class="skip-link" href="#main">{t.skip}</a>
-  <aside class="notice" aria-label="Demo"><p>{t.notice}</p></aside>
+  <aside class="notice" aria-label="Demo"><p>{t.notice} <button type="button" class="demo-info" data-demo-info>{t.noticeMore}</button></p></aside>
   <Header t={t} />
   <main id="main" tabindex="-1">
     <Hero t={t} />

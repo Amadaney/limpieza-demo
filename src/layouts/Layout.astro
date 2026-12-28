@@ -4,6 +4,7 @@ import '@fontsource/bagel-fat-one/latin-400.css';
 import '@fontsource-variable/spline-sans-mono/wght.css';
 import '@fontsource-variable/figtree';
 import '../styles/global.css';
+import '../styles/demo.css';
 import { business } from '../data/business.js';
 import pricing from '../data/pricing.json';
 
@@ -68,7 +69,7 @@ const structuredData = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={business.name} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={lang === 'es' ? 'Demo de web para empresas de limpieza · Brillo' : 'Website demo for cleaning companies · Brillo'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
@@ -80,5 +81,8 @@ const structuredData = {
   </head>
   <body>
     <slot />
+    <script>
+      import '../scripts/demo.js';
+    </script>
   </body>
 </html>

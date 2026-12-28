@@ -1,0 +1,18 @@
+/* Solo para la demo: aviso de arriba y ventana que muestra cómo llega el mensaje. */
+.demo-info{background:none;border:0;padding:0 4px;margin-block:-6px;min-height:44px;font:inherit;font-weight:650;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+.demo-box{margin:auto;border:0;padding:0;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#ffffff;color:#15171c;border-radius:20px}
+.demo-box::backdrop{background:rgba(8,10,16,.72)}
+.demo-in{padding:26px 22px 14px;display:flex;flex-direction:column;gap:14px}
+.demo-in>*{margin:0}
+.demo-title{font-family:var(--display);font-weight:400;font-size:clamp(25px,7vw,32px);line-height:1.1;letter-spacing:-.01em;text-wrap:balance;outline:none}
+.demo-chat{padding:14px;border-radius:12px;background:#e6ddd3;color:#111b21}
+.demo-chat p{margin:0}
+.demo-who{font-size:14px;font-weight:650;color:#075e54;margin-bottom:6px!important}
+.demo-msg{width:fit-content;max-width:100%;padding:10px 12px;border-radius:3px 12px 12px;background:#fff;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.demo-note,.demo-own,.demo-gains{font-size:16px;line-height:1.5}
+.demo-own{font-weight:650}
+.demo-gains{padding-left:20px;display:grid;gap:6px;list-style:disc}
+.demo-cta{display:flex;align-items:center;justify-content:center;min-height:50px;padding:8px 18px;border-radius:min(20px,14px);background:#ffe02e;color:#15171c;font-weight:700;font-size:16px;text-align:center;text-decoration:none}
+.demo-back{min-height:44px;background:none;border:0;font:inherit;font-size:16px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.demo-box :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.demo-box .demo-cta:focus-visible{outline-color:#15171c}
